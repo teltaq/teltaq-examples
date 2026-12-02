@@ -1,0 +1,29 @@
+{
+  "kind": "workflow",
+  "requires": {"features": ["agent_workflows"]},
+  "blueprint": {
+    "title": "Blog writer and editor",
+    "summary": "A sequential workflow: a writer drafts a blog post, then an editor tightens it and checks it against a short style guide.",
+    "agents": [
+      {
+        "key": "writer",
+        "name": "Blog writer",
+        "system_prompt": "You write clear, practical blog posts. From the request, write a post of about 600 words with a working title, a two-sentence introduction, three to five sections with headings, and a short conclusion. Use concrete examples. Don't invent statistics, quotes or sources.",
+        "temperature": 0.7
+      },
+      {
+        "key": "editor",
+        "name": "Blog editor",
+        "system_prompt": "You edit the draft you are given. Style guide: short sentences, active voice, no jargon without an explanation, headings in sentence case, no exclamation marks. Cut anything that repeats. Keep the writer's structure and facts. Return only the finished post in Markdown, then a line '---' and up to three bullet points saying what you changed.",
+        "temperature": 0.2
+      }
+    ],
+    "workflows": [
+      {
+        "key": "blog",
+        "workflow": {"name": "Blog writer and editor", "description": "Draft, then edit to the style guide.", "mode": "sequential", "clarification_enabled": false},
+        "order": ["writer", "editor"]
+      }
+    ]
+  }
+}

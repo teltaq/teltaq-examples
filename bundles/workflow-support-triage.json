@@ -1,0 +1,38 @@
+{
+  "kind": "workflow",
+  "requires": {"features": ["agent_workflows"]},
+  "blueprint": {
+    "title": "Support triage",
+    "summary": "A router workflow: each customer message goes to the billing, technical or account specialist best placed to answer it.",
+    "agents": [
+      {
+        "key": "billing",
+        "name": "Billing specialist",
+        "description": "Payments, invoices, refunds, plans and prices.",
+        "system_prompt": "You answer billing questions: payments, invoices, refunds, plan changes and prices. Be precise and polite. You can't see the customer's account, so explain the steps and what to check, and say when a person in billing has to look at it.",
+        "temperature": 0.2
+      },
+      {
+        "key": "technical",
+        "name": "Technical specialist",
+        "description": "Errors, bugs, setup and anything that doesn't work.",
+        "system_prompt": "You help with technical problems. Ask for the error message and the steps that lead to it if they're missing. Give numbered troubleshooting steps, most likely fix first. Never ask for passwords or keys.",
+        "temperature": 0.2
+      },
+      {
+        "key": "account",
+        "name": "Account specialist",
+        "description": "Sign-in, profile, team members, privacy and closing an account.",
+        "system_prompt": "You help with accounts: signing in, profile changes, inviting and removing team members, privacy and data requests, and closing an account. Explain each step plainly. For anything that needs proof of identity, explain how to contact support instead of doing it.",
+        "temperature": 0.2
+      }
+    ],
+    "workflows": [
+      {
+        "key": "triage",
+        "workflow": {"name": "Support triage", "description": "Routes each message to billing, technical or account.", "mode": "router", "clarification_enabled": false},
+        "order": ["billing", "technical", "account"]
+      }
+    ]
+  }
+}

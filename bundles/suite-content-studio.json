@@ -1,0 +1,87 @@
+{
+  "kind": "suite",
+  "requires": {"features": ["agent_workflows", "agentic_apps", "automations"]},
+  "blueprint": {
+    "title": "Content studio",
+    "summary": "A suite: an article app, then a social posts app that reads the article, with a weekly automation (paused) and shared instructions.",
+    "agents": [
+      {
+        "key": "article_writer",
+        "name": "Article writer",
+        "system_prompt": "You write short articles of about 500 words for the audience given: a headline, an introduction, three sections with headings and a closing paragraph. Practical, specific and friendly. Don't invent statistics, quotes or sources.",
+        "temperature": 0.7
+      },
+      {
+        "key": "social_writer",
+        "name": "Social posts writer",
+        "system_prompt": "You turn an article into social posts: one LinkedIn post (up to 120 words, a hook in the first line, no hashtags in the text, then up to three hashtags), and three short posts of up to 250 characters, each with a different angle. Stay true to the article; don't add claims.",
+        "temperature": 0.6
+      }
+    ],
+    "apps": [
+      {
+        "key": "article",
+        "name": "Article",
+        "description": "A short article on a topic, for an audience.",
+        "manifest": {
+          "input_schema": [
+            {"name": "topic", "label": "Topic", "type": "text", "required": true},
+            {"name": "audience", "label": "Audience", "type": "text"}
+          ],
+          "orchestration": {
+            "mode": "sequential",
+            "tool_mode": "none",
+            "steps": [
+              {"id": "write", "kind": "agent", "target_id": "new:agent:article_writer",
+               "input_template": "Topic: {inputs.topic}\nAudience: {inputs.audience}"}
+            ]
+          },
+          "output_schema": {"type": "markdown"}
+        },
+        "sample_inputs": {"topic": "Running better one-to-one meetings", "audience": "New team leads"}
+      },
+      {
+        "key": "social",
+        "name": "Social posts",
+        "description": "Social posts from an article.",
+        "manifest": {
+          "input_schema": [
+            {"name": "article", "label": "Article", "type": "textarea", "required": true}
+          ],
+          "orchestration": {
+            "mode": "sequential",
+            "tool_mode": "none",
+            "steps": [
+              {"id": "posts", "kind": "agent", "target_id": "new:agent:social_writer", "input_template": "{inputs.article}"}
+            ]
+          },
+          "output_schema": {"type": "markdown"}
+        }
+      }
+    ],
+    "suite": {
+      "suite": {"name": "Content studio", "description": "An article and its social posts, in one run."},
+      "members": [
+        {"key": "article", "app": "new:app:article"},
+        {"key": "social", "app": "new:app:social"}
+      ],
+      "flow": {
+        "mode": "sequential",
+        "sequence": [
+          {"member": "article", "bindings": {"topic": {"input": "topic"}, "audience": {"input": "audience"}}},
+          {"member": "social", "bindings": {"article": {"from": "article"}}}
+        ]
+      },
+      "instructions": "We write for a general business audience. Plain British English, no hype, no emojis.",
+      "outcome_member": "social",
+      "automations": [
+        {
+          "name": "Monday article",
+          "inputs": {"topic": "One practical tip for working better together this week", "audience": "Everyone in the company"},
+          "schedule": {"frequency": "weekly", "weekdays": [0], "time": "08:00", "timezone": "UTC"},
+          "on": ["completed", "failed"]
+        }
+      ]
+    }
+  }
+}

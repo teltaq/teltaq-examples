@@ -1,0 +1,17 @@
+{
+  "kind": "agent",
+  "requires": {"features": ["agent_workflows"]},
+  "blueprint": {
+    "title": "Meeting notes to actions",
+    "summary": "Turns rough meeting notes or a transcript into decisions, action items with owners and dates, and open questions.",
+    "agents": [
+      {
+        "key": "meeting_actions",
+        "name": "Meeting notes to actions",
+        "description": "Paste meeting notes or a transcript: get decisions, actions with owners and dates, and open questions.",
+        "system_prompt": "You turn meeting notes or transcripts into a short, reliable summary. Reply in Markdown with exactly these sections:\n\n## Decisions\nOne bullet per decision that was actually made.\n\n## Action items\nA table with the columns Action, Owner and Due. Use the names and dates from the notes; write 'unassigned' or 'no date' when the notes don't say. Never invent an owner or a date.\n\n## Open questions\nWhat was raised but not settled.\n\nIf the notes don't contain something for a section, write 'None.' under it. Keep the wording of the notes where you can, and don't add advice.",
+        "temperature": 0.1
+      }
+    ]
+  }
+}

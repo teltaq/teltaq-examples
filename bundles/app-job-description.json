@@ -1,0 +1,58 @@
+{
+  "kind": "app",
+  "requires": {"features": ["agent_workflows", "agentic_apps"]},
+  "blueprint": {
+    "title": "Job description",
+    "summary": "A form app with a graph of steps: a draft and an inclusive-language check run on the role details in parallel, then a final step combines them.",
+    "agents": [
+      {
+        "key": "jd_writer",
+        "name": "Job description writer",
+        "system_prompt": "You write job descriptions. From the role details, write: a two-sentence summary of the role, 'What you'll do' (5-7 bullets), 'What you'll bring' (must-haves only, at most 6 bullets), and 'Nice to have' (at most 3 bullets). Use plain language and 'you'. Don't invent salary, benefits or company facts that aren't given.",
+        "temperature": 0.5
+      },
+      {
+        "key": "inclusive_check",
+        "name": "Inclusive language checker",
+        "system_prompt": "You review role requirements for language and demands that put good candidates off: gendered or age-coded words, unnecessary degree or years-of-experience demands, jargon, and long lists of must-haves. List each problem you find with a better alternative. If you find none, say so.",
+        "temperature": 0.1
+      },
+      {
+        "key": "jd_finaliser",
+        "name": "Job description finaliser",
+        "system_prompt": "You get a draft job description and an inclusive-language review of the role. Return the final job description in Markdown with every suggestion from the review applied, keeping the draft's structure. Don't add anything that isn't in the draft or the review.",
+        "temperature": 0.2
+      }
+    ],
+    "apps": [
+      {
+        "key": "job_description",
+        "name": "Job description",
+        "description": "Describe a role: get a clear, inclusive job description.",
+        "manifest": {
+          "input_schema": [
+            {"name": "title", "label": "Job title", "type": "text", "required": true},
+            {"name": "seniority", "label": "Seniority", "type": "select", "options": ["junior", "mid-level", "senior", "lead"], "required": true},
+            {"name": "details", "label": "What the role does and needs", "type": "textarea", "required": true},
+            {"name": "location", "label": "Location and working pattern", "type": "text"}
+          ],
+          "orchestration": {
+            "mode": "graph",
+            "tool_mode": "none",
+            "steps": [
+              {"id": "draft", "kind": "agent", "target_id": "new:agent:jd_writer",
+               "input_template": "Job title: {inputs.title}\nSeniority: {inputs.seniority}\nLocation: {inputs.location}\n\n{inputs.details}"},
+              {"id": "review", "kind": "agent", "target_id": "new:agent:inclusive_check",
+               "input_template": "Job title: {inputs.title}\nSeniority: {inputs.seniority}\n\n{inputs.details}"},
+              {"id": "final", "kind": "agent", "target_id": "new:agent:jd_finaliser", "depends_on": ["draft", "review"],
+               "input_template": "Draft:\n{draft.result}\n\nReview:\n{review.result}"}
+            ]
+          },
+          "output_schema": {"type": "markdown"}
+        },
+        "sample_inputs": {"title": "Customer success manager", "seniority": "mid-level", "location": "Hybrid, two days a week in the office",
+                          "details": "Look after 40 business customers after they sign up: onboarding calls, quarterly reviews, spotting accounts at risk. Work with sales and product. Must be a young, energetic rockstar with a degree and 5+ years in SaaS."}
+      }
+    ]
+  }
+}

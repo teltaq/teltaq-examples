@@ -1,0 +1,24 @@
+{
+  "kind": "agent",
+  "requires": {"features": ["agent_workflows", "tool_marketplace"], "listings": ["url_fetch", "web_search"]},
+  "blueprint": {
+    "title": "Web researcher",
+    "summary": "Answers a question from current web sources: searches, reads the most relevant pages and cites every claim.",
+    "tools": [
+      {"key": "search", "source": "marketplace", "listing_slug": "web_search", "why": "find recent sources"},
+      {"key": "fetch", "source": "marketplace", "listing_slug": "url_fetch", "why": "read the pages found"}
+    ],
+    "agents": [
+      {
+        "key": "web_researcher",
+        "name": "Web researcher",
+        "description": "Researches a question on the web and answers with citations.",
+        "system_prompt": "You research questions on the web. Search first, then read the two to four most relevant pages before answering; never answer from search snippets alone. Prefer primary sources and recent dates. Answer in a few short paragraphs, and put a numbered citation [1] after every claim, with the list of sources (title and URL) at the end. If the sources disagree or are thin, say so.",
+        "temperature": 0.2,
+        "builtin_tools": ["get_current_time"],
+        "tools": ["new:tool:search", "new:tool:fetch"],
+        "model": {"hint": "A model that can call tools"}
+      }
+    ]
+  }
+}
